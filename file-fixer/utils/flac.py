@@ -38,6 +38,7 @@ def change_cover_size(audio_path, size=(240, 240)):
     # applies changes if any required
     if changes_required:
         img.save(img_byte_arr, format="JPEG", progressive=False, optimize=True)
+        print(f"Fixed \x1b[0;30;47m ${audio.filename} \x1b[0m cover art issues")
     else:
         return
 
