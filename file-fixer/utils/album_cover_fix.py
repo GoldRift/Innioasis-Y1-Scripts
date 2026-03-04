@@ -9,6 +9,9 @@ def fix_album_art(audio_path: Path, size=(240, 240), format="flac"):
 
     # function to edit image bytes
     def edit_img(img_data: bytes):
+        # NOTE/TODO: use ffmpeg.probe to check the img properties, then it wouldn't have to load the img
+        # I mean it should be fine I think
+
         img = Image.open(io.BytesIO(img_data))
 
         # old image properties
@@ -19,7 +22,7 @@ def fix_album_art(audio_path: Path, size=(240, 240), format="flac"):
         # variable to check if any change is actually required
         changes_required = False
 
-        if old_image_size > size:
+        if old_image_size[0] > size[0] or old_image_size[1] > size[1]:
             img.thumbnail(size, Image.Resampling.LANCZOS)
             changes_required = True
         if old_image_format != "JPEG":
@@ -34,9 +37,7 @@ def fix_album_art(audio_path: Path, size=(240, 240), format="flac"):
 
             img.save(img_byte_arr, format="JPEG", progressive=False, optimize=True)
             return img_byte_arr.getvalue()
-
-        else:
-            return False
+        return None
 
     def flac():
         audio = FLAC(audio_path)
@@ -50,7 +51,7 @@ def fix_album_art(audio_path: Path, size=(240, 240), format="flac"):
         # gets new image data
         img_data = edit_img(old_picture)
 
-        if img_data is False:
+        if img_data is None:
             # returns since there is no changes required
             return
 
