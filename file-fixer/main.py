@@ -7,7 +7,7 @@ from utils.flac import fix_flac
 # from utils.flac import fix_flac
 
 
-def valid_music_folder(path):
+def valid_music_folder(path: Path):
     # checks if the folder contains music files
     if path.is_dir():
         if sorted(path.glob("*.flac", case_sensitive=False)):
@@ -15,7 +15,7 @@ def valid_music_folder(path):
     return False
 
 
-def call_fix(path):
+def call_fix(path: Path):
 
     # flac
     if path.is_dir():
