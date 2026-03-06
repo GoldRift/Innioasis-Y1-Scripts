@@ -6,6 +6,8 @@ import ffmpeg
 
 
 def run_ffmpeg(audio_path: Path, options: dict):
+    # TODO: make it quiet by default, and an verbose argument to make it show ffmpeg infos
+
     # tempfile to handle output
     suffix = audio_path.suffix
     with NamedTemporaryFile(dir=audio_path.parent, delete=False, suffix=suffix) as fp:

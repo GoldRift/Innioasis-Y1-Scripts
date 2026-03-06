@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 from typing import TypedDict
 
-from utils.flac import fix_flac
+from formats.flac import fix_flac
 
 
 def argument_manager():
