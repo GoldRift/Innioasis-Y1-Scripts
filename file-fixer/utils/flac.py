@@ -1,13 +1,40 @@
-import json
 from pathlib import Path
 
-from utils.album_cover_fix import fix_album_art
+from mutagen.flac import FLAC, Picture
+from utils.album_cover_fix import edit_img
 from utils.ffmpeg import probe
 from utils.ffmpeg import run_ffmpeg as ffmpeg
 
 
-def change_cover():
-    pass
+def change_cover(audio_path: Path, size: tuple = (240, 240)):
+    audio = FLAC(audio_path)
+    # stops if no picture found
+    if not audio.pictures:
+        return
+
+    # gets old picture from the first image in the list of pictures
+    old_picture = audio.pictures[0].data
+
+    # gets new image data
+    img_data = edit_img(old_picture, size)
+
+    if img_data is None:
+        # returns since there is no changes required
+        return
+
+    # create a mutagen picture object
+    new_image = Picture()
+    new_image.data = img_data
+    new_image.type = 3
+    new_image.mime = "image/jpeg"
+    new_image.width = size[0]
+    new_image.height = size[1]
+    new_image.depth = 24
+
+    # clear and add a new image
+    audio.clear_pictures()
+    audio.add_picture(new_image)
+    audio.save()
 
 
 def change_sample_rate_or_sample_format(
@@ -37,5 +64,5 @@ def change_sample_rate_or_sample_format(
 
 
 def fix_flac(audio_path: Path):
-    fix_album_art(audio_path, format="flac")
+    change_cover(audio_path)
     change_sample_rate_or_sample_format(audio_path)
