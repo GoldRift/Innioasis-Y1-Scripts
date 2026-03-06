@@ -43,30 +43,30 @@ def argument_manager():
         sys.exit(1)
     else:
         arguments: Arguments = {"path": Path(args.path), "fix_subdirs": args.s}
+
+        # additional check to see if user targeted a file but had the option of fix subdirs enabled
+        if arguments["path"].is_file() and arguments["fix_subdirs"]:
+            print(
+                "You entered to check subdirectories while pointing to a file. I will disable the check subdirectories argument for you"
+            )
+            arguments["fix_subdirs"] = False
+
         return arguments
 
 
-def valid_music_folder(dir_path: Path):
-    # TODO: fix this accordingly to the argument of fixing subdirectories
+def call_fix(path: Path, fix_subdirs=False):
+    if path.is_file():
+        fix_flac(path)
+    else:
+        ### NOTE: make it so pathlib can iterdir and check if the suffix equals specfic music formats., and if suffix == "format" run according fix for the format
+        for item in sorted(path.glob("*.flac", case_sensitive=False)):
+            call_fix(item)
 
-    # checks if the folder contains music files
-    if dir_path.is_dir():
-        if sorted(dir_path.glob("*.flac", case_sensitive=False)):
-            return True
-    return False
-
-
-def call_fix(dir_path: Path, fix_subdirs=False):
-
-    ### NOTE: make it so pathlib can iterdir and check if the suffix equals specfic music formats., and if suffix == "format" run according fix for the format
-    for item in sorted(dir_path.glob("*.flac", case_sensitive=False)):
-        fix_flac(item)
-
-    # if fix subdirectories argument is enabled, go through each directory in the path, and do loop above with the fix_flac again on each dir
-    if fix_subdirs:
-        for dirs in dir_path.iterdir():
-            if dirs.is_dir():
-                call_fix(dirs)
+        # if fix subdirectories argument is enabled, go through each directory in the path, and do loop above with the fix_flac again on each dir
+        if fix_subdirs:
+            for dirs in path.iterdir():
+                if dirs.is_dir():
+                    call_fix(dirs)
 
 
 def main():
@@ -75,7 +75,7 @@ def main():
     path = arguments["path"]
     fix_subdirs = arguments["fix_subdirs"]
 
-    if valid_music_folder(path):
+    if path.exists():
         # change_cover_size(path)
         call_fix(path, fix_subdirs)
         sys.exit(0)
