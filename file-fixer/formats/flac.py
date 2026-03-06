@@ -40,11 +40,15 @@ def change_cover(audio_path: Path, size: tuple = (240, 240)):
 def change_sample_rate_or_sample_format(
     audio_path: Path, sample_rate=44100, sample_format="s16"
 ):
-    # only change the ar or sample_fmt if needed
-    options: dict[str, str | int] = {
+
+    # created a seperate dict to make else of if not any(options.values()) is not activated everytime
+    default_options = {
         "map": "0",
         "c:v": "copy",  # copies the original cover, so it doesn't auto convert to png
     }
+
+    # only change the ar or sample_fmt if needed
+    options: dict[str, str | int] = {}
 
     # gets file info from ffmpeg.probe
     file_info = probe(audio_path)
@@ -60,7 +64,8 @@ def change_sample_rate_or_sample_format(
     if not any(options.values()):
         return
     else:
-        ffmpeg(audio_path, options)
+        new_options = {**default_options, **options}
+        ffmpeg(audio_path, new_options)
 
 
 def fix_flac(audio_path: Path):
