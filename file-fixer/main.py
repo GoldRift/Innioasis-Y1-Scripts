@@ -1,11 +1,54 @@
 import argparse
 import sys
 from pathlib import Path
+from typing import TypedDict
 
 from utils.flac import fix_flac
 
 
+def argument_manager():
+    # dict of all arguments
+    class Arguments(TypedDict):
+        path: Path
+        fix_subdirs: bool
+
+    # arguments manager
+    parser = argparse.ArgumentParser(
+        prog="Innioasis File Fixer",
+        description="Fixes common innioasis/rockbox file issues",
+        allow_abbrev=True,
+    )
+
+    # path
+    parser.add_argument(
+        "-P",
+        "--path",
+        help="enter the path to your music files",
+        type=Path,
+    )
+
+    # fix subdirs
+    parser.add_argument(
+        "-s",
+        action="store_true",
+        help="enables fixing music files in the subdirectories of the entered path",
+    )
+
+    # parse args
+    args = parser.parse_args()
+
+    # calls help and returns if the user doesn't provide an argument
+    if not any(vars(args).values()):
+        parser.print_help()
+        sys.exit(1)
+    else:
+        arguments: Arguments = {"path": Path(args.path), "fix_subdirs": args.s}
+        return arguments
+
+
 def valid_music_folder(dir_path: Path):
+    # TODO: fix this accordingly to the argument of fixing subdirectories
+
     # checks if the folder contains music files
     if dir_path.is_dir():
         if sorted(dir_path.glob("*.flac", case_sensitive=False)):
@@ -13,26 +56,28 @@ def valid_music_folder(dir_path: Path):
     return False
 
 
-def call_fix(dir_path: Path):
+def call_fix(dir_path: Path, fix_subdirs=False):
 
-    # flac
+    ### NOTE: make it so pathlib can iterdir and check if the suffix equals specfic music formats., and if suffix == "format" run according fix for the format
     for item in sorted(dir_path.glob("*.flac", case_sensitive=False)):
         fix_flac(item)
 
+    # if fix subdirectories argument is enabled, go through each directory in the path, and do loop above with the fix_flac again on each dir
+    if fix_subdirs:
+        for dirs in dir_path.iterdir():
+            if dirs.is_dir():
+                call_fix(dirs)
+
 
 def main():
-    # arugments manager
-    parser = argparse.ArgumentParser(
-        prog="Innioasis File Fixer",
-        description="Fixes common innioasis/rockbox file issues",
-    )
-    parser.add_argument("-P", "--path", help="enter the path to your music files")
-    args = parser.parse_args()
-    path = Path(args.path)
+    arguments = argument_manager()
+
+    path = arguments["path"]
+    fix_subdirs = arguments["fix_subdirs"]
 
     if valid_music_folder(path):
         # change_cover_size(path)
-        call_fix(path)
+        call_fix(path, fix_subdirs)
         sys.exit(0)
     else:
         print("Enter a valid path")
