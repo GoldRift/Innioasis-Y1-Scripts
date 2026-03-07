@@ -13,6 +13,7 @@ def edit_img(img_data: bytes, size: tuple):
     old_image_size = img.size
     old_image_format = img.format
     old_image_progression = img.info.get("progression", False)
+    old_image_mode = img.mode
 
     # variable to check if any change is actually required
     changes_required = False
@@ -21,6 +22,8 @@ def edit_img(img_data: bytes, size: tuple):
         img.thumbnail(size, Image.Resampling.LANCZOS)
         changes_required = True
     if old_image_format != "JPEG":
+        if old_image_mode in ("RGBA", "LA"):
+            img = img.convert("RGB")
         changes_required = True
     if old_image_progression:
         changes_required = True
