@@ -55,18 +55,31 @@ def argument_manager():
 
 
 def call_fix(path: Path, fix_subdirs=False):
-    if path.is_file():
-        fix_flac(path)
-    else:
-        ### NOTE: make it so pathlib can iterdir and check if the suffix equals specfic music formats., and if suffix == "format" run according fix for the format
-        for item in sorted(path.glob("*.flac", case_sensitive=False)):
-            call_fix(item)
 
-        # if fix subdirectories argument is enabled, go through each directory in the path, and do loop above with the fix_flac again on each dir
-        if fix_subdirs:
-            for dirs in path.iterdir():
-                if dirs.is_dir():
-                    call_fix(dirs)
+    # list of supported formats with their according fix functions
+    supported_formats = {".flac": fix_flac}
+
+    # initially checks if it is a file, because call_fix can directly take a file path
+    # checks if that file matches a supported format
+    # if it does, call the function assoicated with the supported format
+    if path.is_file():
+        for i in supported_formats:
+            if path.suffix.lower() == i:
+                supported_formats[i](path)
+
+    # if it is not a file, assumes it is folder
+    # checks each item in the folder with iterdir
+    # if a item is a file, directly calls call_fix(with_file_path)
+    # if not, checks if the user wants to fix subdirs
+    # if so, call_fix(with_directory_path)
+    else:
+        for item in path.iterdir():
+            if item.is_file():
+                call_fix(item)
+            else:
+                # only if fix subdirs argument is enabled
+                if fix_subdirs:
+                    call_fix(item)
 
 
 def main():
@@ -76,7 +89,6 @@ def main():
     fix_subdirs = arguments["fix_subdirs"]
 
     if path.exists():
-        # change_cover_size(path)
         call_fix(path, fix_subdirs)
         sys.exit(0)
     else:
