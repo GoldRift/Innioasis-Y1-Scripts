@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import TypedDict
 
 from formats.flac import fix_flac
+from formats.m4a import fix_m4a
 from formats.mp3 import fix_mp3
 
 
@@ -58,7 +59,7 @@ def argument_manager():
 def call_fix(path: Path, fix_subdirs=False):
 
     # list of supported formats with their according fix functions
-    supported_formats = {".flac": fix_flac, ".mp3": fix_mp3}
+    supported_formats = {".flac": fix_flac, ".mp3": fix_mp3, ".m4a": fix_m4a}
 
     # initially checks if it is a file, because call_fix can directly take a file path
     # checks if that file matches a supported format
