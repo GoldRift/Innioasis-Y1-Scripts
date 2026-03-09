@@ -1,8 +1,8 @@
 from pathlib import Path
 
+from file_edit_utils.album_cover_fix import edit_img
 from mutagen.id3 import ID3
 from mutagen.id3._frames import APIC
-from utils.album_cover_fix import edit_img
 
 
 def change_cover(audio_path: Path, size: tuple = (240, 240)):

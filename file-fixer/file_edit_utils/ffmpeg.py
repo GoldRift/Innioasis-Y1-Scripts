@@ -28,7 +28,7 @@ def run_ffmpeg(audio_path: Path, options: dict):
     shutil.move(tmp_output_file, audio_path)
 
 
-def convert_file(audio_path: Path, convert_to: str):
+def convert_file(audio_path: Path, convert_to: str, delete_old_file=False):
     options = {"c": "copy"}
 
     # new file path to handle output

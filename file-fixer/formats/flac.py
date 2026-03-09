@@ -1,9 +1,9 @@
 from pathlib import Path
 
+from file_edit_utils.album_cover_fix import edit_img
+from file_edit_utils.ffmpeg import probe
+from file_edit_utils.ffmpeg import run_ffmpeg as ffmpeg
 from mutagen.flac import FLAC, Picture
-from utils.album_cover_fix import edit_img
-from utils.ffmpeg import probe
-from utils.ffmpeg import run_ffmpeg as ffmpeg
 
 
 def change_cover(audio_path: Path, size: tuple = (240, 240)):
