@@ -26,7 +26,9 @@
 
 ### First Use
 
-To use the file fixer script, first install requirements:
+This script requires ffmpeg to be installed and available in your system PATH.
+
+To use the file fixer script, first install ffmpeg and requirements:
 
 #### **Using [uv](https://docs.astral.sh/uv/) (recommended)**
 
