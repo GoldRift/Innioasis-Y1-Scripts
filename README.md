@@ -1,4 +1,4 @@
-# Innoasis Y1 Scripts
+# Innioasis Y1 Scripts
 
 ## File Fixer
 
@@ -6,7 +6,7 @@
 
 * **Common features among formats:**
 
-  * Changes cover if greater than 240x240 (recommended size for Innoasis Y1)
+  * Changes cover if greater than 240x240 (recommended size for Innioasis Y1)
 
 * **flac**
 
