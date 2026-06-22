@@ -12,10 +12,11 @@ def fix_file(path: Path, supported_formats: dict) -> None:
     fix_func = supported_formats.get(suffix)
     if fix_func is None:
         return
+    print(f"  {path.name}")
     try:
         fix_func(path)
     except Exception as e:
-        print(f"ERROR: {path.name} — {e}", file=sys.stderr)
+        print(f"  ERROR: {path.name} — {e}", file=sys.stderr)
 
 
 def call_fix(path: Path, fix_subdirs=False):
@@ -27,8 +28,11 @@ def call_fix(path: Path, fix_subdirs=False):
         fix_file(path, supported_formats)
         return
 
-    # directory — use glob (iterative, no recursion depth risk)
     pattern = "**/*" if fix_subdirs else "*"
-    for item in path.glob(pattern):
-        if item.is_file():
+    seen = 0
+    for item in sorted(path.glob(pattern)):
+        if item.is_file() and item.suffix.lower() in supported_formats:
+            seen += 1
+            print(f"[{seen}] ", end="", flush=True)
             fix_file(item, supported_formats)
+    print(f"\nDone — processed {seen} file(s)")
