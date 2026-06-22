@@ -1,5 +1,4 @@
 import shutil
-import sys
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
@@ -33,6 +32,7 @@ def run_ffmpeg(audio_path: Path, options: dict):
 
 
 def convert_file(audio_path: Path, convert_to: str, delete_old_file=False):
+    """Re-wrap audio into a different container. Keeps original unless delete_old_file=True."""
     options = {"c": "copy"}
     new_file_path = audio_path.with_suffix("." + convert_to)
 
@@ -43,11 +43,13 @@ def convert_file(audio_path: Path, convert_to: str, delete_old_file=False):
         ffmpeg.output(input, str(new_file_path), **options).overwrite_output().run()
     except ffmpeg.Error as e:
         err_msg = e.stderr.decode(errors="replace")[:300]
-        # clean up partial output on failure
         new_file_path.unlink(missing_ok=True)
         raise RuntimeError(f"ffmpeg conversion failed on {audio_path.name}: {err_msg}") from e
 
-    print(f"  DELETE {audio_path.name} (converted to {new_file_path.name})")
-    audio_path.unlink()
+    if delete_old_file:
+        print(f"    DELETE {audio_path.name} (converted to {new_file_path.name})")
+        audio_path.unlink()
+    else:
+        print(f"    KEPT {audio_path.name} (converted copy at {new_file_path.name})")
 
     return new_file_path

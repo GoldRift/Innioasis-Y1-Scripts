@@ -19,7 +19,7 @@ def convert_to_flac(audio_path: Path):
         return
 
     print(f"  EXTRACT {audio_path.name}: flac codec in m4a container → converting")
-    new_file_path = convert_file(audio_path, convert_to="flac")
+    new_file_path = convert_file(audio_path, convert_to="flac", delete_old_file=True)
     fix_flac(new_file_path)
 
 
