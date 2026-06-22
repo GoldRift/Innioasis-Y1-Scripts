@@ -41,17 +41,18 @@ def change_cover(audio_path: Path, size: tuple[int, int] = (240, 240)):
 def change_sample_rate_or_sample_format(
     audio_path: Path, sample_rate=44100, sample_format="s16"
 ):
+    """Downsample audio if sample rate or format exceeds target.
+    Runs ffmpeg first (may strip cover metadata), then cover is
+    re-applied by the caller (fix_flac -> change_cover).
+    """
 
-    # created a seperate dict to make else of if not any(options.values()) is not activated everytime
-    default_options = {
+    base_options: dict[str, str | int] = {
         "map": "0",
-        "c:v": "copy",  # copies the original cover, so it doesn't auto convert to png
+        "map_metadata": "0",  # preserve global metadata
     }
 
-    # only change the ar or sample_fmt if needed
     options: dict[str, str | int] = {}
 
-    # gets file info from ffmpeg.probe
     file_info = probe(audio_path)
     file_sample_rate = file_info["streams"][0]["sample_rate"]
     file_sample_fmt = file_info["streams"][0]["sample_fmt"]
@@ -61,20 +62,19 @@ def change_sample_rate_or_sample_format(
     if file_sample_fmt != sample_format:
         options["sample_fmt"] = sample_format
 
-    # returns since there is no need to change anything
-    if not any(options.values()):
+    if not options:
         return
-    else:
-        new_options = {**default_options, **options}
-        ffmpeg(audio_path, new_options)
+
+    ffmpeg(audio_path, {**base_options, **options})
 
 
 def fix_flac(audio_path: Path):
-    try:
-        change_cover(audio_path)
-    except Exception as e:
-        print(f"  WARN: cover fix failed for {audio_path.name} — {e}", file=sys.stderr)
+    # run ffmpeg first (may strip cover art), then re-apply cover via mutagen
     try:
         change_sample_rate_or_sample_format(audio_path)
     except Exception as e:
         print(f"  WARN: sample-rate fix failed for {audio_path.name} — {e}", file=sys.stderr)
+    try:
+        change_cover(audio_path)
+    except Exception as e:
+        print(f"  WARN: cover fix failed for {audio_path.name} — {e}", file=sys.stderr)
