@@ -14,9 +14,9 @@ def call_fix(path: Path, fix_subdirs=False):
     # checks if that file matches a supported format
     # if it does, call the function assoicated with the supported format
     if path.is_file():
-        for i in supported_formats:
-            if path.suffix.lower() == i:
-                supported_formats[i](path)
+        for suffix, fix_func in supported_formats.items():
+            if path.suffix.lower() == suffix:
+                fix_func(path)
 
     # if it is not a file, assumes it is folder
     # checks each item in the folder with iterdir

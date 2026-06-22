@@ -28,6 +28,8 @@ def command_line_arguments():
     # fix subdirs
     parser.add_argument(
         "-s",
+        "--fix-subdirs",
+        dest="fix_subdirs",
         action="store_true",
         help="enables fixing music files in the subdirectories of the entered path",
     )
@@ -40,7 +42,7 @@ def command_line_arguments():
         parser.print_help()
         sys.exit(1)
     else:
-        arguments: Arguments = {"path": Path(args.path), "fix_subdirs": args.s}
+        arguments: Arguments = {"path": Path(args.path), "fix_subdirs": args.fix_subdirs}
 
         # additional check to see if user targeted a file but had the option of fix subdirs enabled
         if arguments["path"].is_file() and arguments["fix_subdirs"]:
