@@ -45,4 +45,7 @@ def change_cover(audio_path: Path, size: tuple = (240, 240)):
 
 
 def fix_mp3(audio_path: Path):
-    change_cover(audio_path)
+    try:
+        change_cover(audio_path)
+    except Exception as e:
+        print(f"  WARN: cover fix failed for {audio_path.name} — {e}", file=sys.stderr)

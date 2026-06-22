@@ -1,4 +1,7 @@
+import io
 from pathlib import Path
+
+from PIL import Image
 
 from file_edit_utils.album_cover_fix import edit_img
 from file_edit_utils.ffmpeg import probe
@@ -6,32 +9,30 @@ from file_edit_utils.ffmpeg import run_ffmpeg as ffmpeg
 from mutagen.flac import FLAC, Picture
 
 
-def change_cover(audio_path: Path, size: tuple = (240, 240)):
+def change_cover(audio_path: Path, size: tuple[int, int] = (240, 240)):
     audio = FLAC(audio_path)
-    # stops if no picture found
     if not audio.pictures:
         return
 
-    # gets old picture from the first image in the list of pictures
     old_picture = audio.pictures[0].data
-
-    # gets new image data
     img_data = edit_img(old_picture, size)
 
     if img_data is None:
-        # returns since there is no changes required
         return
 
-    # create a mutagen picture object
+    # build new picture from resized/re-encoded image data
+    with io.BytesIO(img_data) as buf:
+        preview = Image.open(buf)
+        actual_w, actual_h = preview.size
+
     new_image = Picture()
     new_image.data = img_data
     new_image.type = 3
     new_image.mime = "image/jpeg"
-    new_image.width = size[0]
-    new_image.height = size[1]
+    new_image.width = actual_w
+    new_image.height = actual_h
     new_image.depth = 24
 
-    # clear and add a new image
     audio.clear_pictures()
     audio.add_picture(new_image)
     audio.save()
@@ -69,5 +70,11 @@ def change_sample_rate_or_sample_format(
 
 
 def fix_flac(audio_path: Path):
-    change_cover(audio_path)
-    change_sample_rate_or_sample_format(audio_path)
+    try:
+        change_cover(audio_path)
+    except Exception as e:
+        print(f"  WARN: cover fix failed for {audio_path.name} — {e}", file=sys.stderr)
+    try:
+        change_sample_rate_or_sample_format(audio_path)
+    except Exception as e:
+        print(f"  WARN: sample-rate fix failed for {audio_path.name} — {e}", file=sys.stderr)
